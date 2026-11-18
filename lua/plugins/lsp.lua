@@ -179,7 +179,12 @@ M.setup = function()
 
 		for _, pkg in ipairs(packages) do
 			local lspconfig_name = pkg.spec.neovim and pkg.spec.neovim.lspconfig
-			if lspconfig_name and #vim.api.nvim_get_runtime_file("lsp/" .. lspconfig_name .. ".lua", false) > 0 then
+			-- StyLua 由 Conform 以命令行方式调用。
+			if
+				lspconfig_name
+				and lspconfig_name ~= "stylua"
+				and #vim.api.nvim_get_runtime_file("lsp/" .. lspconfig_name .. ".lua", false) > 0
+			then
 				enabled_servers[lspconfig_name] = true
 			end
 		end

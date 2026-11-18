@@ -61,7 +61,7 @@ Markdown 预览正文宽度上限随编辑器宽度变化，取总列数的 80%
 
 配置只自动启用已安装的服务器，不会自动安装工具。例如需要 Lua 的语义补全、诊断和
 跳转时，先执行 `:MasonInstall lua-language-server`，安装完成后重启 Neovim。
-`stylua` 虽然也能作为 Lua LSP 自动启用，但只提供格式化，不能替代 `lua_ls`。
+自动启用 LSP 时跳过 `stylua`，由 Conform 调用 StyLua 命令行格式化 Lua。
 
 ### 格式化器
 
