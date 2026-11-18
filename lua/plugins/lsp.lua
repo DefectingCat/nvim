@@ -164,7 +164,20 @@ M.setup = function()
 	local enabled_servers = {}
 	local ok_registry, mason_registry = pcall(require, "mason-registry")
 	if ok_registry then
-		for _, pkg in ipairs(mason_registry.get_installed_packages()) do
+		local names = mason_registry.get_installed_package_names()
+		local ok, packages = pcall(vim.tbl_map, mason_registry.get_package, names)
+		if not ok then
+			-- registry 无法解析某个包时，复用已读到的包名逐个重试。
+			packages = {}
+			for _, name in ipairs(names) do
+				local ok_package, pkg = pcall(mason_registry.get_package, name)
+				if ok_package then
+					packages[#packages + 1] = pkg
+				end
+			end
+		end
+
+		for _, pkg in ipairs(packages) do
 			local lspconfig_name = pkg.spec.neovim and pkg.spec.neovim.lspconfig
 			if lspconfig_name and #vim.api.nvim_get_runtime_file("lsp/" .. lspconfig_name .. ".lua", false) > 0 then
 				enabled_servers[lspconfig_name] = true
