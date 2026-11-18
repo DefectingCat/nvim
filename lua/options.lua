@@ -20,7 +20,6 @@ vim.g.netrw_banner = 0
 -- 1. 界面显示
 -- ---------------------------------------------------------------------------
 vim.opt.nu = true -- 显示绝对行号
-vim.opt.relativenumber = true -- 显示相对行号（便于配合数字 + j/k 跳转）
 vim.opt.cursorline = true -- 高亮当前行
 vim.opt.cursorlineopt = "both" -- 高亮当前行的行号和文本行（number + line）
 vim.opt.autoread = true -- 当文件被外部修改时自动重新读取
