@@ -176,17 +176,18 @@ end, { desc = "关闭当前 Buffer" })
 -- 新建空 Buffer
 map("n", "<leader>bn", "<cmd>enew<CR>", { desc = "新建 Buffer" })
 
--- 关闭除当前 Buffer 外的所有 Buffer。
+-- 关闭除当前 Buffer 外已加载、列入列表的 Buffer，保留 UI2 等内部缓冲区。
 -- 跳过指定文件类型的 Buffer（如文件管理器），避免误关闭侧边栏。
 map("n", "<leader>bo", function()
 	local current = vim.api.nvim_get_current_buf()
-	local skipped_ft = { "NvimTree", "oil", "aerial" } -- 跳过的文件类型列表
+	local is_listed = vim.fn.buflisted
+	local skipped_ft = { NvimTree = true, oil = true, aerial = true }
 	local closed = 0
 	local skipped = 0
 	for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-		if buf ~= current and vim.api.nvim_buf_is_loaded(buf) then
-			local ft = vim.bo[buf].filetype
-			if not vim.tbl_contains(skipped_ft, ft) then
+		if buf ~= current and is_listed(buf) == 1 and vim.api.nvim_buf_is_loaded(buf) then
+			local filetype = vim.fn.getbufvar(buf, "&filetype")
+			if not skipped_ft[filetype] then
 				local ok = pcall(vim.api.nvim_buf_delete, buf, {})
 				if ok then
 					closed = closed + 1
