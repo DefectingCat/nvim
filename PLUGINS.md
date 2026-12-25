@@ -63,6 +63,9 @@ Markdown 预览正文宽度上限随编辑器宽度变化，取总列数的 80%
 跳转时，先执行 `:MasonInstall lua-language-server`，安装完成后重启 Neovim。
 自动启用 LSP 时跳过 `stylua`，由 Conform 调用 StyLua 命令行格式化 Lua。
 
+Go 模板使用 `.gotmpl` 扩展名。安装 `gopls` 后，在 Go 项目中打开 `.gotmpl` 文件
+即可使用模板语言服务。`.tmpl` 和 `.tpl` 仍按 Neovim 默认规则识别。
+
 ### 格式化器
 
 | 文件类型                                      | 格式化器                                                               |

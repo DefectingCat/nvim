@@ -4,7 +4,7 @@
 -- 本文件配置 Neovim 的 LSP 客户端、代码格式化（conform.nvim）和诊断导航。
 --
 -- 加载方式：
---   本文件启动时只注册格式化与键位；Mason/LSP 由 pack.lua 在普通文件的
+--   本文件启动时注册文件类型、格式化与键位；Mason/LSP 由 pack.lua 在普通文件的
 --   FileType 首次触发时调用 setup()，空启动不会加载相关插件。
 --
 -- 依赖加载顺序：
@@ -14,6 +14,9 @@
 -- =============================================================================
 local lazy = require("lazy")
 local M = {}
+
+-- 首个文件就可能是 Go 模板，不能等 FileType 触发后再注册。
+vim.filetype.add({ extension = { gotmpl = "gotmpl" } })
 
 -- ---------------------------------------------------------------------------
 -- conform.nvim — 代码格式化（BufWritePre 懒加载）
@@ -108,6 +111,12 @@ M.setup = function()
 			Lua = {
 				diagnostics = { globals = { "vim" } },
 			},
+		},
+	})
+
+	vim.lsp.config("gopls", {
+		settings = {
+			gopls = { templateExtensions = { "gotmpl" } },
 		},
 	})
 
