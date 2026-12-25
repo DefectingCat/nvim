@@ -161,8 +161,7 @@ if ok_starter then
 			local loaded = vim.tbl_count(require("lazy")._loaded)
 			local total = #all_modules
 			-- 固定使用 init.lua 完成时间；这不是完整首屏耗时。
-			local end_time = _G.nvim_init_done or (vim.uv or vim.loop).hrtime()
-			local ms = (end_time - _G.nvim_start_time) / 1e6
+			local ms = (_G.nvim_init_done - _G.nvim_start_time) / 1e6
 			local text = string.format("  %d/%d modules | %.0f ms", loaded, total, ms)
 			local text_width = vim.fn.strdisplaywidth(text)
 			-- 计算左填充空格数以实现居中

@@ -1,16 +1,16 @@
 # Neovim 配置
 
-个人 Neovim 配置，目标版本 **0.12+**。
+个人 Neovim 配置，需要 **Neovim 0.13 或更高版本**。
 
 ![screenshot-1](https://raw.githubusercontent.com/DefectingCat/static/a6768b23b6014ebf02a6e38631682690613492cc/neovim/neovim-1.png)
 
 ## 核心特性
 
-- **内置插件管理器** — `vim.pack`（Neovim 0.12+），无需 lazy.nvim / packer
+- **内置插件管理器** — 用 `:PackAdd` 安装插件，原生 `:packupdate` 和 `:packdel` 负责更新与删除
 - **自定义懒加载框架** — `lua/lazy.lua`，通过 `on_event` / `on_keys` / `load` 延迟加载重型模块
 - **mini.nvim 单体插件集** — starter、pick、extra、files、icons、notify、cmdline、completion、snippets、surround、ai、cursorword、pairs
 - **LSP + 代码格式化** — nvim-lspconfig + mason + conform.nvim，保存时自动格式化，支持全局/Buffer 级别开关
-- **快速启动** — 禁用约 20 个内置插件，尝试启用 Neovim 0.12+ 内置 UI 增强 (`vim._core.ui2`，不可用时跳过)
+- **原生编辑与界面** — 多光标、语法节点和行文本对象、只读目录列表，以及 UI2 消息和命令行
 - **启动仪表盘** — ASCII Logo + 实时模块加载统计 + 同步配置段耗时（不含后续插件扫描与 `VimEnter`）
 - **默认主题** — [VOD-Studio/clay.nvim](https://github.com/VOD-Studio/clay.nvim) 提供的 `clay`，由 `vim.pack` 管理
 
@@ -33,7 +33,7 @@
 
 | 依赖 | 用途 |
 | ---- | ---- |
-| Neovim 0.12+、Git | 运行配置、安装和更新插件，以及 Git 工作流 |
+| Neovim 0.13+、Git | 运行配置、安装和更新插件，以及 Git 工作流 |
 | ripgrep（`rg`） | 文件查找、项目内搜索与替换 |
 | `tree-sitter-cli` 0.26.1+、C 编译器、`curl`、`tar` | Treesitter parser 的生成、编译与下载；CLI 通过系统包管理器安装，不使用 npm 版本 |
 | LSP 服务器与格式化工具 | 按使用的语言单独安装，配置不会自动安装 Mason 工具；清单见 [PLUGINS.md](./PLUGINS.md#lsp-与格式化) |

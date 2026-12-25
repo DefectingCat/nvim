@@ -14,32 +14,3 @@ vim.api.nvim_create_user_command("PackAdd", function(opts)
 	end, opts.fargs)
 	vim.pack.add(sources)
 end, { nargs = "+", desc = "添加插件 (:PackAdd user/repo1 user/repo2)" })
-
--- 0.13 起直接使用 :packupdate、:packdel 和 :packdel ++all。
-if vim.fn.has("nvim-0.13") == 1 then
-	return
-end
-
-vim.api.nvim_create_user_command("PackUpdate", function(opts)
-	vim.pack.update(#opts.fargs > 0 and opts.fargs or nil, { force = true })
-end, { nargs = "*", desc = "直接更新全部或指定插件（跳过确认）" })
-
-vim.api.nvim_create_user_command("PackDel", function(opts)
-	vim.pack.del(opts.fargs)
-end, { nargs = "+", desc = "删除指定的未启用插件" })
-
-vim.api.nvim_create_user_command("PackClean", function()
-	local to_clean = {}
-	for _, plugin in ipairs(vim.pack.get(nil, { info = false })) do
-		if not plugin.active then
-			to_clean[#to_clean + 1] = plugin.spec.name
-		end
-	end
-
-	if #to_clean == 0 then
-		vim.notify("没有需要清理的插件", vim.log.levels.INFO)
-		return
-	end
-
-	vim.pack.del(to_clean)
-end, { desc = "删除已从配置移除的本地插件" })

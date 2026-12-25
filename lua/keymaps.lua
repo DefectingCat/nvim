@@ -29,14 +29,12 @@ local map = vim.keymap.set
 -- 基础编辑映射
 -- ---------------------------------------------------------------------------
 
--- <C-l> 留给窗口导航。0.13 起用 Esc 清除当前 buffer 的多光标，仍可用 gQ 恢复。
-local cursors = vim.fn.has("nvim-0.13") == 1 and vim.api.nvim_create_namespace("nvim.multicursor")
+-- <C-l> 留给窗口导航。Esc 只清除当前 buffer 的多光标，仍可用 gQ 恢复。
+local cursors = vim.api.nvim_create_namespace("nvim.multicursor")
 map("n", "<Esc>", function()
 	vim.cmd.nohlsearch()
-	if cursors then
-		vim.api.nvim_buf_clear_namespace(0, cursors, 0, -1)
-	end
-end, { desc = cursors and "清除搜索高亮和多光标" or "清除搜索高亮" })
+	vim.api.nvim_buf_clear_namespace(0, cursors, 0, -1)
+end, { desc = "清除搜索高亮和多光标" })
 
 -- Visual 模式下缩进后保持选区，便于连续多次缩进
 map("v", "<", "<gv", { desc = "减少缩进并保持选区" })
@@ -70,8 +68,7 @@ map("v", "$", "g_")
 -- ---------------------------------------------------------------------------
 -- 内置撤销树 (Undotree)
 -- ---------------------------------------------------------------------------
--- Neovim 0.12+ 内置了 undotree 插件（nvim.undotree）。
--- 这里通过 packadd 按需加载并打开。
+-- 通过 :packadd 按需加载内置的 nvim.undotree。
 map("n", "<leader>ud", function()
 	vim.cmd.packadd("nvim.undotree")
 	require("undotree").open()

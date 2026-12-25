@@ -79,8 +79,8 @@ end
 -- mini.files setup 配置
 local function setup_mini_files()
 	require("mini.files").setup({
-		-- 0.13 起直接编辑目录交给内置 dir；首次按 - / _ 后也不改变 :edit 的行为。
-		options = { use_as_default_explorer = vim.fn.has("nvim-0.13") == 0 },
+		-- :edit 目录始终交给内置 dir，mini.files 只在按 - / _ 时打开。
+		options = { use_as_default_explorer = false },
 		mappings = {
 			go_in = "<CR>", -- 回车进入目录或打开文件
 			go_in_plus = "<C-l>", -- Ctrl-l 进入并同步光标

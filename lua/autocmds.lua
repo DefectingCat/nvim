@@ -20,8 +20,7 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 	group = group,
 	desc = "复制文本时高亮被复制的区域",
 	callback = function()
-		local highlight = vim.hl.hl_op or vim.hl.on_yank -- 0.12 使用 on_yank
-		highlight()
+		vim.hl.hl_op()
 	end,
 })
 

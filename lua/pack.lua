@@ -1,7 +1,7 @@
 -- =============================================================================
 -- 插件管理与懒加载配置 (lua/pack.lua)
 -- =============================================================================
--- 本文件使用 Neovim 0.12+ 内置的 vim.pack 管理插件，
+-- 本文件使用 Neovim 内置的 vim.pack 管理插件，
 -- 并结合自定义懒加载框架 (lua/lazy.lua) 延迟初始化重型插件。
 --
 -- 职责边界：
@@ -42,7 +42,6 @@
 -- =============================================================================
 
 local lazy = require("lazy")
-local nvim_013 = vim.fn.has("nvim-0.13") == 1
 
 -- ---------------------------------------------------------------------------
 -- 插件安装声明
@@ -193,12 +192,15 @@ end)
 
 -- mini.ai — 扩展 a/i textobject（读取文件或新建 Buffer 时懒加载）
 lazy.on_event("ai", { "BufReadPost", "BufNewFile", "BufNew" }, "*", function()
-	-- 避开原生 an / in（语法节点）和 0.13 新增的 al / il（全文和行内文本）。
-	local mappings = { around_next = "aN", inside_next = "iN" }
-	if nvim_013 then
-		mappings.around_last, mappings.inside_last = "aL", "iL"
-	end
-	require("mini.ai").setup({ mappings = mappings })
+	-- 小写 an / in（语法节点）和 al / il（全文和行内文本）留给原生文本对象。
+	require("mini.ai").setup({
+		mappings = {
+			around_next = "aN",
+			inside_next = "iN",
+			around_last = "aL",
+			inside_last = "iL",
+		},
+	})
 end)
 
 -- mini.cursorword — 自动高亮光标下单词（读取文件或新建 Buffer 时懒加载）
@@ -331,7 +333,6 @@ lsp_filetype_loader = vim.api.nvim_create_autocmd("FileType", {
 })
 
 -- 空启动也允许直接执行 Mason 命令；CmdUndefined 后命令会自动重试。
--- Neovim 0.12 的 LSP 管理由内置 :lsp / :checkhealth vim.lsp 提供，无需兼容旧命令。
 lsp_command_loader = vim.api.nvim_create_autocmd("CmdUndefined", {
 	pattern = {
 		"Mason",
@@ -381,14 +382,12 @@ vim.api.nvim_create_autocmd("VimEnter", {
 				miniclue.gen_clues.windows(),
 				miniclue.gen_clues.square_brackets(),
 
-				-- 只补充提示，不映射原生操作；覆盖旧版 mini.clue 的 gQ / g<C-a> 描述。
-				nvim_013 and {
-					{ mode = "n", keys = "gQ", desc = "恢复多光标" },
-					{ mode = "n", keys = "g<C-a>", desc = "多光标插入递增编号" },
-					{ mode = { "n", "x" }, keys = "zq", desc = "按动作放置多光标" },
-					{ mode = "n", keys = "[C", desc = "上一个光标" },
-					{ mode = "n", keys = "]C", desc = "下一个光标" },
-				} or {},
+				-- 多光标只补充提示，不覆盖原生操作。
+				{ mode = "n", keys = "gQ", desc = "恢复多光标" },
+				{ mode = "n", keys = "g<C-a>", desc = "多光标插入递增编号" },
+				{ mode = { "n", "x" }, keys = "zq", desc = "按动作放置多光标" },
+				{ mode = "n", keys = "[C", desc = "上一个光标" },
+				{ mode = "n", keys = "]C", desc = "下一个光标" },
 
 				-- <Leader> 分组描述（与 keymaps.lua / plugins/*.lua 中的映射对齐）
 				{ mode = "n", keys = "<Leader>f", desc = "+文件" },

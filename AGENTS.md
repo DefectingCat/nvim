@@ -1,34 +1,32 @@
 # AGENTS.md
 
-This is a personal Neovim configuration targeting **Neovim 0.12+**. It lives at `~/.config/nvim` and is **not** a traditional software project — there is no build system, test suite, or package manager outside Neovim itself.
+This is a personal Neovim configuration requiring **Neovim 0.13+**. It lives at `~/.config/nvim` and is **not** a traditional software project — there is no build system, test suite, or package manager outside Neovim itself. Check the minimum version only in `init.lua`; use native APIs directly elsewhere.
 
 ## Critical Architecture Notes
 
-- **Plugin manager**: Neovim 0.12+ built-in `vim.pack` (not lazy.nvim / packer). `mini.nvim` uses `load = false` so its shared modules are immediately require-able; trigger-loaded plugins use a no-op `load` callback and explicit `:packadd`. All plugins are tracked in `nvim-pack-lock.json`.
+- **Plugin manager**: Neovim's built-in `vim.pack` (not lazy.nvim / packer). `mini.nvim` uses `load = false` so its shared modules are immediately require-able; trigger-loaded plugins use a no-op `load` callback and explicit `:packadd`. All plugins are tracked in `nvim-pack-lock.json`.
 - **Custom lazy-loading**: `lua/lazy.lua` is a small custom framework (unrelated to lazy.nvim). It provides `load()`, `on_event()`, `on_keys()` and tracks loaded modules in `M._loaded`. Command loading uses native `CmdUndefined` (via `on_event`), so Neovim retries the original command without manual reconstruction.
 - **Mini.nvim monorepo**: Most UI/functionality comes from the single `mini.nvim` package. Its submodules (starter, pick, extra, files, icons, notify, cmdline, completion, snippets, surround, clue, statusline, ai, cursorword, pairs) are configured individually in `lua/pack.lua` or on-demand.
 
 ## File Loading Order
 
 ```
-init.lua      → disables ~20 built-in plugins, sets colorscheme, loads core modules
-options.lua   → global vim options, yank highlighting, fold settings
+init.lua      → checks the minimum version, disables unused built-ins, loads core modules, sets colorscheme
+options.lua   → UI2, global vim options, fold settings
 keymaps.lua   → keymaps (leader = space)
-autocmds.lua  → cursor restore, comment continuation, fold setup
-usercmds.lua  → :PackAdd, :PackDel, :PackUpdate, :PackClean
+autocmds.lua  → yank highlighting, cursor restore, comment continuation, fold setup
+usercmds.lua  → :PackAdd
 pack.lua      → plugin declarations + lazy-loading bindings
 ```
 
 ## Plugin Commands
 
 ```vim
-:PackAdd user/repo       " install plugin (0.12+)
-:packupdate [name]       " review updates; add ! to apply directly (0.13+)
-:packdel plugin-name     " delete inactive plugin (0.13+)
-:packdel ++all           " remove inactive plugins after restart (0.13+)
+:PackAdd user/repo       " install plugin; :packadd only loads an existing plugin
+:packupdate [name]       " review updates; add ! to apply directly
+:packdel plugin-name     " delete inactive plugin
+:packdel ++all           " remove inactive plugins after restart; never add !
 ```
-
-Only Neovim 0.12 uses `:PackUpdate [name]` (direct update), `:PackDel plugin-name`, and `:PackClean`.
 
 ## Validation & Debugging
 
@@ -39,8 +37,10 @@ nvim --headless -c 'lua dofile("init.lua")' -c 'qa!'
 # Check a specific module
 nvim --headless -c 'lua require("pack")' -c 'qa!'
 
-# Health check
-nvim --headless -c 'checkhealth' -c 'qa!'
+# Health checks are asynchronous; wait for the report before quitting
+nvim --headless -c 'checkhealth vim.pack vim.deprecated' \
+  -c 'lua assert(vim.wait(10000, function() return vim.bo.filetype == "checkhealth" end))' \
+  -c 'lua print(table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), "\n"))' -c 'qa!'
 
 # Measure startup time
 nvim --headless --startuptime /tmp/startup.log \

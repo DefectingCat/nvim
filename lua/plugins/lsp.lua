@@ -120,15 +120,8 @@ M.setup = function()
 	--      rust-analyzer 官方开关，从源头不发该诊断。
 	--   2. 客户端：在 client 级 handler 里按 code == "inactive-code" 过滤兜底。
 	--
-	-- 关键经验（Neovim 0.12 + rust-analyzer 实测）：
-	--   - rust-analyzer 公告了 diagnosticProvider 能力，Neovim 0.11+ 会优先用
-	--     **pull 模型**（textDocument/diagnostic，注意是单数），而非传统的
-	--     **push 模型**（textDocument/publishDiagnostics，注意是复数）。
-	--   - 因此过滤必须挂在 "textDocument/diagnostic" handler 上，挂在
-	--     "textDocument/publishDiagnostics" 上则永不触发（push handler 根本不被调用）。
-	--   - pull 模型的诊断数据在 result.items（不是 result.diagnostics），
-	--     且仅在 result.kind == "full" 时存在；"unchanged" 表示复用上次结果。
-	--   - 过滤后必须交给默认 handler on_diagnostic 处理，它会负责写入 vim.diagnostic。
+	-- rust-analyzer 声明了 diagnosticProvider，Neovim 通过 textDocument/diagnostic
+	-- 拉取诊断。只过滤 full 响应中的 items，unchanged 交给默认处理器复用上次结果。
 	vim.lsp.config("rust_analyzer", {
 		settings = {
 			["rust-analyzer"] = {
