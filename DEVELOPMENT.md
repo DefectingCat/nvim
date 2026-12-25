@@ -10,7 +10,7 @@ init.lua                   -- 入口：禁用内置插件、加载核心模块�
 lua/options.lua            -- 全局选项、剪贴板与折叠默认值
 lua/keymaps.lua            -- 全局键位映射（Leader = Space）
 lua/autocmds.lua           -- 光标恢复、注释延续、Treesitter 折叠
-lua/usercmds.lua           -- :PackAdd / :PackDel / :PackUpdate / :PackClean
+lua/usercmds.lua           -- :PackAdd 与 Neovim 0.12 的插件管理命令
 lua/pack.lua               -- 插件声明、模块配置与懒加载绑定
 lua/lazy.lua               -- 自定义懒加载原语（load / on_event / on_keys）
 lua/plugins/
@@ -97,20 +97,20 @@ nvim --headless --startuptime /tmp/startup.log \
 
 ## 常用命令
 
-```vim
-:PackAdd user/repo1 user/repo2  " 添加一个或多个插件
-:PackDel plugin-name            " 删除插件
-:PackUpdate                    " 更新全部插件
-:PackUpdate name1 name2        " 更新指定插件
-:PackClean                     " 清理已从 pack.lua 移除的插件
-```
+`:PackAdd user/repo1 user/repo2` 安装插件，支持 GitHub 简写、完整 URL 和已有本地路径。
+小写 `:packadd` 只加载已经安装的插件。要在重启后自动加载，仍需在 `lua/pack.lua` 声明。
 
-`:PackUpdate` 会跳过确认，直接应用更新。Neovim 0.13+ 可用小写 `:packupdate`
-先审阅变更，`:write` 应用、`:quit` 取消；`:packupdate ++offline` 不联网。
-`:PackDel` 对应 `:packdel`，不强制删除已启用的插件。
+| 操作 | Neovim 0.13+ | Neovim 0.12 |
+| --- | --- | --- |
+| 审阅更新，`:write` 应用、`:quit` 取消 | `:packupdate` | `:lua vim.pack.update()` |
+| 跳过确认，直接更新全部或指定插件 | `:packupdate! [name ...]` | `:PackUpdate [name ...]` |
+| 删除指定的未启用插件 | `:packdel name ...` | `:PackDel name ...` |
+| 清理全部未启用插件 | `:packdel ++all` | `:PackClean` |
 
-`:PackClean` 前先执行 `:restart`，让 `vim.pack` 重新识别已从配置移除的插件。
-当前默认 colorscheme 为 `clay`，由 `lua/pack.lua` 声明的 `DefectingCat/clay.nvim`
+0.13+ 可用 `:packupdate ++offline` 离线查看。删除前先从 `lua/pack.lua` 移除声明并
+`:restart`。清理时不要给 `:packdel ++all` 加 `!`，否则连已启用的插件也会被删除。
+
+当前默认 colorscheme 为 `clay`，由 `lua/pack.lua` 声明的 `VOD-Studio/clay.nvim`
 提供；`colors/ex-catppuccin-mocha.lua` 仅保留为未启用的本地配色。`ex-colors.nvim`
 未启用，因此当前没有 `:ExColors!` 命令。
 

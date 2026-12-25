@@ -22,11 +22,13 @@ pack.lua      → plugin declarations + lazy-loading bindings
 ## Plugin Commands
 
 ```vim
-:PackAdd user/repo       " add plugin
-:PackDel plugin-name     " delete plugin
-:PackUpdate [name]       " update all or specific plugin
-:PackClean               " remove plugins no longer declared in pack.lua
+:PackAdd user/repo       " install plugin (0.12+)
+:packupdate [name]       " review updates; add ! to apply directly (0.13+)
+:packdel plugin-name     " delete inactive plugin (0.13+)
+:packdel ++all           " remove inactive plugins after restart (0.13+)
 ```
+
+Only Neovim 0.12 uses `:PackUpdate [name]` (direct update), `:PackDel plugin-name`, and `:PackClean`.
 
 ## Validation & Debugging
 

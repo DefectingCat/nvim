@@ -9,7 +9,7 @@
 --   2. options.lua   → 全局选项 (number, indent, clipboard 等)
 --   3. keymaps.lua   → 键位映射 (leader = space)
 --  4. autocmds.lua  → 自动命令 (恢复光标位置、折叠、yank 高亮等)
---  5. usercmds.lua  → 自定义命令 (:PackAdd, :PackDel, :PackUpdate)
+--  5. usercmds.lua  → :PackAdd 与 Neovim 0.12 的插件管理命令
 --  6. pack.lua      → 插件声明与懒加载配置
 -- =============================================================================
 
