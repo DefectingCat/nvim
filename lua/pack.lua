@@ -51,7 +51,7 @@ local nvim_013 = vim.fn.has("nvim-0.13") == 1
 -- 其余插件先登记安装；treesitter 随后立即加载，其他插件由各自触发器执行 :packadd。
 -- 所有插件的状态锁定在 nvim-pack-lock.json 中。
 vim.pack.add({
-	"https://github.com/DefectingCat/clay.nvim", -- 默认主题
+	"https://github.com/VOD-Studio/clay.nvim", -- 默认主题
 	"https://github.com/nvim-mini/mini.nvim",
 }, { load = false })
 

@@ -7,7 +7,7 @@
 
 | 插件                     | 仓库                                                                                                      | 用途                                            | 加载时机                                                  |
 | ------------------------ | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | --------------------------------------------------------- |
-| **clay.nvim**           | [DefectingCat/clay.nvim](https://github.com/DefectingCat/clay.nvim)                                       | 默认 `clay` 配色主题                            | 启动时                                                    |
+| **clay.nvim**           | [VOD-Studio/clay.nvim](https://github.com/VOD-Studio/clay.nvim)                                           | 默认 `clay` 配色主题                            | 启动时                                                    |
 | **mini.nvim**            | [nvim-mini/mini.nvim](https://github.com/nvim-mini/mini.nvim)                                             | 单体插件集，提供 UI、查找、文件浏览、补全等模块 | 按子模块加载                                              |
 | **friendly-snippets**    | [rafamadriz/friendly-snippets](https://github.com/rafamadriz/friendly-snippets)                           | 社区代码片段集合                                | `InsertEnter`                                             |
 | **nvim-treesitter**      | [nvim-treesitter/nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter)                     | parser 安装与更新、语法查询；配合原生高亮和折叠 | 启动时加载；安装检查延后，更新插件后异步同步已安装 parser |

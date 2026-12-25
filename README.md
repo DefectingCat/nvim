@@ -12,7 +12,7 @@
 - **LSP + 代码格式化** — nvim-lspconfig + mason + conform.nvim，保存时自动格式化，支持全局/Buffer 级别开关
 - **快速启动** — 禁用约 20 个内置插件，尝试启用 Neovim 0.12+ 内置 UI 增强 (`vim._core.ui2`，不可用时跳过)
 - **启动仪表盘** — ASCII Logo + 实时模块加载统计 + 同步配置段耗时（不含后续插件扫描与 `VimEnter`）
-- **默认主题** — [DefectingCat/clay.nvim](https://github.com/DefectingCat/clay.nvim) 提供的 `clay`，由 `vim.pack` 管理
+- **默认主题** — [VOD-Studio/clay.nvim](https://github.com/VOD-Studio/clay.nvim) 提供的 `clay`，由 `vim.pack` 管理
 
 ## 懒加载策略
 
