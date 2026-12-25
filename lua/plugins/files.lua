@@ -18,8 +18,9 @@ local function yank_entry_path(kind)
 	local path = kind == "relative" and vim.fn.fnamemodify(entry.path, ":.") or entry.path
 	-- 统一复制到系统剪贴板（+ 寄存器），与 keymaps.lua 的 <leader>yp/yP 行为一致
 	vim.fn.setreg("+", path)
-	-- 复用内置 yank 高亮（vim.hl 是 0.11+ 新 API，vim.highlight 为已弃用别名）
-	vim.hl.on_yank({ higroup = "IncSearch", timeout = 200 })
+	-- setreg() 不触发 TextYankPost，直接高亮当前条目，不依赖上次复制的标记。
+	local ns = vim.api.nvim_create_namespace("MiniFilesYankPath")
+	vim.hl.range(vim.api.nvim_get_current_buf(), ns, "IncSearch", ".", ".", { regtype = "V", timeout = 200 })
 	vim.notify("已复制: " .. path)
 end
 
@@ -78,6 +79,8 @@ end
 -- mini.files setup 配置
 local function setup_mini_files()
 	require("mini.files").setup({
+		-- 0.13 起直接编辑目录交给内置 dir；首次按 - / _ 后也不改变 :edit 的行为。
+		options = { use_as_default_explorer = vim.fn.has("nvim-0.13") == 0 },
 		mappings = {
 			go_in = "<CR>", -- 回车进入目录或打开文件
 			go_in_plus = "<C-l>", -- Ctrl-l 进入并同步光标
@@ -92,7 +95,7 @@ local function setup_mini_files()
 		callback = function(args)
 			local buf_id = args.data.buf_id
 			local opts = function(desc)
-				return { buffer = buf_id, desc = desc }
+				return { buf = buf_id, desc = desc }
 			end
 			-- 回车打开文件后自动关闭文件浏览器；目录则正常展开
 			vim.keymap.set("n", "<CR>", go_in_smart, opts("打开文件并关闭浏览器"))
@@ -148,11 +151,11 @@ vim.api.nvim_create_autocmd("User", {
 	callback = function(args)
 		vim.keymap.set("n", "-", function()
 			open_files_in_starter(vim.fn.getcwd())
-		end, { buffer = args.buf, desc = "打开文件浏览器（工作目录）" })
+		end, { buf = args.buf, desc = "打开文件浏览器（工作目录）" })
 
 		vim.keymap.set("n", "_", function()
 			local git_root = vim.fs.root(0, ".git")
 			open_files_in_starter(git_root or vim.fn.getcwd())
-		end, { buffer = args.buf, desc = "打开文件浏览器（项目根目录）" })
+		end, { buf = args.buf, desc = "打开文件浏览器（项目根目录）" })
 	end,
 })

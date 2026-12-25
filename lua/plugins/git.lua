@@ -45,7 +45,7 @@ local function load_gitsigns()
 			local gs = require("gitsigns")
 
 			local function map(mode, l, r, desc)
-				vim.keymap.set(mode, l, r, { buffer = bufnr, silent = true, desc = desc })
+				vim.keymap.set(mode, l, r, { buf = bufnr, silent = true, desc = desc })
 			end
 
 			-- hunk 导航（diff 模式下降级为原生 ]c/[c）

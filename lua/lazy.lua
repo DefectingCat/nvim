@@ -112,7 +112,7 @@ end
 --   mode   - 映射模式，默认为 "n"（normal）
 --   fn     - 初始化函数，在首次按键时执行
 --   action - 可选的额外动作函数，在 fn 之后执行
---   opts   - 键位映射选项（desc, buffer 等）
+--   opts   - vim.keymap.set 的映射选项（desc、buf 等）
 --
 -- 原理：
 --   创建一个键位映射，首次按下时：
@@ -126,7 +126,6 @@ end
 --   适合重型插件如 mini.pick、neogit。
 M.on_keys = function(name, keys, mode, fn, action, opts)
 	mode = mode or "n"
-	opts = opts or {}
 	vim.keymap.set(mode, keys, function()
 		if not M.load(name, fn) then
 			return
@@ -134,7 +133,7 @@ M.on_keys = function(name, keys, mode, fn, action, opts)
 		if action then
 			action()
 		end
-	end, { desc = opts.desc, buffer = opts.buffer })
+	end, opts)
 end
 
 return M

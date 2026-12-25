@@ -53,6 +53,7 @@ vim.g.loaded_vimball = 1 -- Vimball 归档格式
 vim.g.loaded_vimballPlugin = 1 -- Vimball 插件主体
 vim.g.loaded_zip = 1 -- Zip 归档支持
 vim.g.loaded_zipPlugin = 1 -- Zip 插件主体
+vim.g.loaded_nvim_zip_plugin = 1 -- 0.13 起内置的只读 Zip 浏览器
 vim.g.loaded_rplugin = 1 -- 远程插件框架
 vim.g.loaded_tohtml = 1 -- :TOhtml 的另一入口
 vim.g.loaded_syntax = 1 -- 旧版 syntax 自动加载
