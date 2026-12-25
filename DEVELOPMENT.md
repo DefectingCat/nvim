@@ -105,6 +105,10 @@ nvim --headless --startuptime /tmp/startup.log \
 :PackClean                     " 清理已从 pack.lua 移除的插件
 ```
 
+`:PackUpdate` 会跳过确认，直接应用更新。Neovim 0.13+ 可用小写 `:packupdate`
+先审阅变更，`:write` 应用、`:quit` 取消；`:packupdate ++offline` 不联网。
+`:PackDel` 对应 `:packdel`，不强制删除已启用的插件。
+
 `:PackClean` 前先执行 `:restart`，让 `vim.pack` 重新识别已从配置移除的插件。
 当前默认 colorscheme 为 `clay`，由 `lua/pack.lua` 声明的 `DefectingCat/clay.nvim`
 提供；`colors/ex-catppuccin-mocha.lua` 仅保留为未启用的本地配色。`ex-colors.nvim`

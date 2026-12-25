@@ -3,13 +3,10 @@
 -- =============================================================================
 -- 定义 Neovim 命令行可用的自定义命令，封装 vim.pack API 的日常操作。
 --
--- Neovim 0.12+ 内置 vim.pack 插件管理，提供：
---   vim.pack.add(urls, opts)     - 添加/安装插件
---   vim.pack.del(names)          - 删除插件
---   vim.pack.update(names?)      - 更新插件
---
--- 以下命令是对这些 API 的友好封装，支持命令行参数解析。
+-- 0.13 起更新和删除交给原生命令处理，保留原有大写命令的用法。
 -- =============================================================================
+
+local native_pack = vim.fn.has("nvim-0.13") == 1
 
 -- ---------------------------------------------------------------------------
 -- :PackAdd — 添加插件
@@ -38,13 +35,13 @@ end, { nargs = "+", desc = "添加插件 (:PackAdd user/repo1 user/repo2)" })
 -- 用法：:PackDel plugin1 plugin2 ...
 -- 示例：:PackDel conform.nvim gitsigns.nvim
 --
--- 注意：
---   参数是插件目录名（即 repo 名），不是完整 URL。
---   Neovim 0.13 Nightly 已内置此命令，这里为 0.12 提供兼容。
---
--- nargs = "+" 表示至少需要 1 个参数。
+-- 参数是插件目录名，不是完整 URL。不要强制删除已启用的插件。
 vim.api.nvim_create_user_command("PackDel", function(opts)
-	vim.pack.del(opts.fargs)
+	if native_pack then
+		vim.cmd.packdel({ args = opts.fargs })
+	else
+		vim.pack.del(opts.fargs)
+	end
 end, { nargs = "+", desc = "删除插件 (:PackDel plugin1 plugin2)" })
 
 -- ---------------------------------------------------------------------------
@@ -54,41 +51,23 @@ end, { nargs = "+", desc = "删除插件 (:PackDel plugin1 plugin2)" })
 --   :PackUpdate        → 更新所有插件
 --   :PackUpdate name1 name2 ... → 更新指定插件
 --
--- 原理：
---   检查 opts.args 是否包含非空白字符（%S 匹配任意非空白）。
---   如果有参数，按空白分割为数组后逐个更新；
---   如果无参数，则更新所有插件。force = true 会跳过确认并直接应用。
---
--- nargs = "*" 表示接受 0 个或多个参数。
+-- 保持直接更新；0.13 上需要先审阅变更时使用小写 :packupdate。
 vim.api.nvim_create_user_command("PackUpdate", function(opts)
-	-- 检查是否有传入任何参数（包含非空白字符）
-	if opts.args:match("%S") then
-		-- 按空白字符分割参数，trimempty 去除空字符串
-		local plugins = vim.split(opts.args, "%s+", { trimempty = true })
-		-- 仅更新指定的插件
-		vim.pack.update(plugins, { force = true })
+	if native_pack then
+		vim.cmd.packupdate({ args = opts.fargs, bang = true })
 	else
-		-- 无参数，更新所有插件
-		vim.pack.update(nil, { force = true })
+		vim.pack.update(#opts.fargs > 0 and opts.fargs or nil, { force = true })
 	end
-end, { nargs = "*", desc = "更新所有插件或指定插件" })
+end, { nargs = "*", desc = "直接更新全部或指定插件（跳过确认）" })
 
 -- ---------------------------------------------------------------------------
 -- :PackClean — 清理已从配置移除的插件
 -- ---------------------------------------------------------------------------
 -- 用法：:PackClean
 --
--- 原理：
---   从 vim.pack.get() 获取所有 vim.pack 管理的插件，
---   过滤出 active = false 的插件（即从 pack.lua 移除后未加载的），
---   批量调用 vim.pack.del() 删除本地文件。
---   如果没有需要清理的插件，会提示 "No unused plugins to clean"。
---
--- 注意：
---   必须先 :restart Neovim，让 vim.pack 识别到插件已不在当前配置中，
---   否则 active 仍为 true，不会被清理。
+-- 修改配置后先 :restart。只需启用状态，不查询 Git；没有可清理项时不报 E5809。
 vim.api.nvim_create_user_command("PackClean", function()
-	local to_clean = vim.iter(vim.pack.get())
+	local to_clean = vim.iter(vim.pack.get(nil, { info = false }))
 		:filter(function(x)
 			return not x.active
 		end)
@@ -98,10 +77,9 @@ vim.api.nvim_create_user_command("PackClean", function()
 		:totable()
 
 	if #to_clean == 0 then
-		vim.notify("No unused plugins to clean", vim.log.levels.INFO)
+		vim.notify("没有需要清理的插件", vim.log.levels.INFO)
 		return
 	end
 
 	vim.pack.del(to_clean)
-	vim.notify("Cleaned " .. #to_clean .. " plugin(s): " .. table.concat(to_clean, ", "), vim.log.levels.INFO)
 end, { desc = "删除已从配置移除的本地插件" })
