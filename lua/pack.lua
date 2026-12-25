@@ -249,8 +249,10 @@ lazy.on_event("completion", "InsertEnter", "*", function()
 	--   有选中项 → 接受选中项（<C-y>）
 	--   弹窗可见但无选中项 → 先选第一项再接受（<C-n><C-y>）
 	--   无弹窗 → 走 mini.pairs 的换行
+	-- 只取菜单状态，避免每次回车把全部候选及其 LSP 数据复制到 Lua。
+	local cr_fields = { "selected", "pum_visible" }
 	_G.cr_action = function()
-		local info = vim.fn.complete_info()
+		local info = vim.fn.complete_info(cr_fields)
 		if info.selected ~= -1 then
 			return "\25" -- <C-y>
 		end
