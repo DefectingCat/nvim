@@ -54,9 +54,10 @@ local ensure_installed = {
 -- 模块初始化
 -- ---------------------------------------------------------------------------
 M.setup = function()
-	-- 加载 nvim-treesitter（通过 packadd 激活 opt 插件）
-	vim.cmd.packadd("nvim-treesitter")
-	local treesitter = require("nvim-treesitter")
+	-- 正常启动时先加入 runtimepath，随后原生 plugin/ 扫描会在首次读文件前执行入口。
+	-- 手动初始化或禁用自动扫描时，仍由 packadd 直接执行。
+	local startup = vim.v.vim_did_init == 0 and vim.o.loadplugins
+	vim.cmd.packadd({ "nvim-treesitter", bang = startup })
 	local group = vim.api.nvim_create_augroup("UserTreesitter", { clear = true })
 
 	-- 上游 update() 会重新加载 parser 清单，无需手动清除模块缓存。
@@ -65,7 +66,7 @@ M.setup = function()
 		callback = function(args)
 			if args.data.spec.name == "nvim-treesitter" and args.data.kind == "update" then
 				vim.schedule(function()
-					treesitter.update()
+					require("nvim-treesitter").update()
 				end)
 			end
 		end,
@@ -76,13 +77,11 @@ M.setup = function()
 			return
 		end
 
-		local ft = vim.bo[buf].filetype
-		local lang = vim.treesitter.language.get_lang(ft)
-		if not lang or not pcall(vim.treesitter.language.add, lang) then
-			return
+		-- start 自行查找并加载 parser，不为缺少 parser 的文件重复搜索 runtimepath。
+		local lang = vim.treesitter.language.get_lang(vim.bo[buf].filetype)
+		if lang then
+			pcall(vim.treesitter.start, buf, lang)
 		end
-
-		pcall(vim.treesitter.start, buf, lang)
 	end
 
 	-- 先用 runtimepath 做一次轻量检查；全部已安装时不创建安装任务，
@@ -92,7 +91,7 @@ M.setup = function()
 			return #vim.api.nvim_get_runtime_file("parser/" .. lang .. ".so", false) == 0
 		end, ensure_installed)
 		if #missing > 0 then
-			treesitter.install(missing)
+			require("nvim-treesitter").install(missing)
 		end
 	end, 100)
 
@@ -107,12 +106,14 @@ M.setup = function()
 		end,
 	})
 
-	-- 手动重新执行 setup 时，为已加载的 buffer 补上高亮。
-	vim.schedule(function()
-		for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-			start(buf)
-		end
-	end)
+	-- 正常启动的首批文件已经由 FileType 覆盖；只有手动初始化需要补扫。
+	if not startup then
+		vim.schedule(function()
+			for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+				start(buf)
+			end
+		end)
+	end
 end
 
 return M

@@ -106,7 +106,6 @@ if ok_notify then
 			end,
 		},
 	})
-	vim.notify = notify.make_notify()
 	lazy.track("notify")
 end
 

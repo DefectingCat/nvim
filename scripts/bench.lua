@@ -17,11 +17,26 @@ local marker = ([[autocmd VimEnter * ++once lua vim.schedule(function()
 	local stop = vim.uv.hrtime()
 	local loaded = package.loaded.lazy and package.loaded.lazy._loaded or {}
 	local init = nvim_init_done and nvim_init_done - nvim_start_time
-	io.stdout:write(vim.json.encode({stop=stop, init=init, ft=vim.bo.filetype, loaded=loaded, err=vim.v.errmsg}))
-	vim.cmd('qa!')
+	local result = {stop=stop, init=init, ft=vim.bo.filetype, err=vim.v.errmsg}
+	result.ui = loaded.treesitter and loaded.icons and loaded.clue and loaded.statusline
+	result.lsp = loaded.lsp
+	local function finish()
+		result.file = vim.bo.filetype=='lua' and loaded.gitsigns and loaded.lsp and loaded.mason
+			and vim.treesitter.highlighter.active[vim.api.nvim_get_current_buf()] ~= nil
+		io.stdout:write(vim.json.encode(result))
+		vim.cmd('qa!')
+	end
+	if result.ft~='ministarter' then return finish() end
+	local start = vim.uv.hrtime()
+	vim.cmd.edit('init.lua')
+	vim.schedule(function()
+		result.edit = vim.uv.hrtime() - start
+		finish()
+	end)
 end)]]):gsub("\n", " ")
 
 local function startup()
+	local edit = {}
 	local cases = {
 		{ name = "空启动（无配置）", bare = true },
 		{ name = "启动页" },
@@ -43,13 +58,15 @@ local function startup()
 			assert(proc.code == 0, proc.stderr)
 			local res = vim.json.decode(proc.stdout)
 			assert(res.err == "", res.err)
-			local m = res.loaded
 			if not case.bare then
-				assert(m.treesitter and m.icons and m.clue and m.statusline and res.init, case.name)
+				assert(res.ui and res.init and res.file, case.name)
 				if case.file then
-					assert(res.ft == "lua" and m.gitsigns and m.lsp and m.mason, case.name)
+					assert(res.ft == "lua" and res.lsp, case.name)
 				else
-					assert(res.ft == "ministarter" and not m.lsp, case.name)
+					assert(res.ft == "ministarter" and not res.lsp and res.edit, case.name)
+					if i > 0 then
+						edit[i] = res.edit
+					end
 				end
 			end
 			if i > 0 then
@@ -64,6 +81,7 @@ local function startup()
 			report("  其中同步配置", case.init, "ms")
 		end
 	end
+	report("从启动页首次 :edit init.lua（不含启动）", edit, "ms")
 end
 
 local function completion()

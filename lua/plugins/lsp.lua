@@ -103,32 +103,6 @@ local function registry_key()
 	end
 end
 
-local function read_index(path, key)
-	local file = io.open(path, "rb")
-	if not file then
-		return
-	end
-	local data = file:read("*a")
-	file:close()
-	local ok, cache = pcall(vim.json.decode, data)
-	if ok and type(cache) == "table" and cache.key == key and type(cache.index) == "table" then
-		return cache.index
-	end
-end
-
-local function write_index(path, key, index)
-	-- 多个实例可能同时首次启动；只发布写完的文件，缓存不可写不影响本次启用。
-	local data = vim.json.encode({ key = key, index = index })
-	local fd, tmp = vim.uv.fs_mkstemp(path .. ".XXXXXX")
-	if not fd then
-		return
-	end
-	local written = vim.uv.fs_write(fd, data)
-	if not vim.uv.fs_close(fd) or written ~= #data or not vim.uv.fs_rename(tmp, path) then
-		vim.uv.fs_unlink(tmp)
-	end
-end
-
 local function installed_servers()
 	local registry = require("mason-registry")
 	local names = registry.get_installed_package_names()
@@ -136,9 +110,11 @@ local function installed_servers()
 		return {}
 	end
 
+	local cache = require("startup_cache")
 	local key = registry_key()
 	local path = vim.fn.stdpath("cache") .. "/mason-lsp.json"
-	local index = key and read_index(path, key) or {}
+	local saved = key and cache.read(path, vim.json.decode)
+	local index = saved and saved.key == key and type(saved.index) == "table" and saved.index or {}
 	local changed = false
 	local servers = {}
 	for _, name in ipairs(names) do
@@ -158,7 +134,7 @@ local function installed_servers()
 		end
 	end
 	if key and changed then
-		write_index(path, key, index)
+		cache.write(path, vim.json.encode({ key = key, index = index }))
 	end
 	return vim.tbl_keys(servers)
 end
