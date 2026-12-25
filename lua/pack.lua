@@ -42,6 +42,7 @@
 -- =============================================================================
 
 local lazy = require("lazy")
+local nvim_013 = vim.fn.has("nvim-0.13") == 1
 
 -- ---------------------------------------------------------------------------
 -- 插件安装声明
@@ -192,10 +193,12 @@ end)
 
 -- mini.ai — 扩展 a/i textobject（读取文件或新建 Buffer 时懒加载）
 lazy.on_event("ai", { "BufReadPost", "BufNewFile", "BufNew" }, "*", function()
-	require("mini.ai").setup({
-		-- 保留 Neovim 0.12 的 an / in 节点选择。
-		mappings = { around_next = "aN", inside_next = "iN" },
-	})
+	-- 避开原生 an / in（语法节点）和 0.13 新增的 al / il（全文和行内文本）。
+	local mappings = { around_next = "aN", inside_next = "iN" }
+	if nvim_013 then
+		mappings.around_last, mappings.inside_last = "aL", "iL"
+	end
+	require("mini.ai").setup({ mappings = mappings })
 end)
 
 -- mini.cursorword — 自动高亮光标下单词（读取文件或新建 Buffer 时懒加载）
@@ -377,6 +380,15 @@ vim.api.nvim_create_autocmd("VimEnter", {
 				miniclue.gen_clues.z(),
 				miniclue.gen_clues.windows(),
 				miniclue.gen_clues.square_brackets(),
+
+				-- 只补充提示，不映射原生操作；覆盖旧版 mini.clue 的 gQ / g<C-a> 描述。
+				nvim_013 and {
+					{ mode = "n", keys = "gQ", desc = "恢复多光标" },
+					{ mode = "n", keys = "g<C-a>", desc = "多光标插入递增编号" },
+					{ mode = { "n", "x" }, keys = "zq", desc = "按动作放置多光标" },
+					{ mode = "n", keys = "[C", desc = "上一个光标" },
+					{ mode = "n", keys = "]C", desc = "下一个光标" },
+				} or {},
 
 				-- <Leader> 分组描述（与 keymaps.lua / plugins/*.lua 中的映射对齐）
 				{ mode = "n", keys = "<Leader>f", desc = "+文件" },

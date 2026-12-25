@@ -29,9 +29,14 @@ local map = vim.keymap.set
 -- 基础编辑映射
 -- ---------------------------------------------------------------------------
 
--- 按 Esc 清除搜索高亮（/ ? 搜索后的匹配高亮）
--- silent = true 避免在命令行显示 :nohl 的反馈
-map("n", "<Esc>", ":nohl<CR>", { desc = "清除搜索高亮", silent = true })
+-- <C-l> 留给窗口导航。0.13 起用 Esc 清除当前 buffer 的多光标，仍可用 gQ 恢复。
+local cursors = vim.fn.has("nvim-0.13") == 1 and vim.api.nvim_create_namespace("nvim.multicursor")
+map("n", "<Esc>", function()
+	vim.cmd.nohlsearch()
+	if cursors then
+		vim.api.nvim_buf_clear_namespace(0, cursors, 0, -1)
+	end
+end, { desc = cursors and "清除搜索高亮和多光标" or "清除搜索高亮" })
 
 -- Visual 模式下缩进后保持选区，便于连续多次缩进
 map("v", "<", "<gv", { desc = "减少缩进并保持选区" })
