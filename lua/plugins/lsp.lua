@@ -84,6 +84,85 @@ end)
 -- ---------------------------------------------------------------------------
 -- Mason 是 LSP 服务器、DAP 适配器和格式化工具的安装管理器。
 -- nvim-lspconfig 提供常见 LSP 服务器的预设配置。
+-- 默认源首次 get_package 会解析整个注册表并构造所有包。跨进程只复用
+-- 包名 → lspconfig 名称（false 表示没有服务），不缓存安装状态和 runtimepath。
+local function registry_key()
+	local settings = require("mason.settings").current
+	if not vim.deep_equal(settings.registries, { "github:mason-org/mason-registry" }) then
+		return
+	end
+
+	local dir = vim.fs.joinpath(settings.install_root_dir, "registries/github/mason-org/mason-registry")
+	local stat = vim.uv.fs_stat(dir .. "/registry.json")
+	if not stat or not vim.uv.fs_stat(dir .. "/info.json") then
+		return
+	end
+	local rev = vim.pack.get({ "mason.nvim" }, { info = false })[1].rev
+	if rev then
+		return table.concat({ rev, dir, stat.size, stat.mtime.sec, stat.mtime.nsec, stat.ctime.sec, stat.ctime.nsec }, ":")
+	end
+end
+
+local function read_index(path, key)
+	local file = io.open(path, "rb")
+	if not file then
+		return
+	end
+	local data = file:read("*a")
+	file:close()
+	local ok, cache = pcall(vim.json.decode, data)
+	if ok and type(cache) == "table" and cache.key == key and type(cache.index) == "table" then
+		return cache.index
+	end
+end
+
+local function write_index(path, key, index)
+	-- 多个实例可能同时首次启动；只发布写完的文件，缓存不可写不影响本次启用。
+	local data = vim.json.encode({ key = key, index = index })
+	local fd, tmp = vim.uv.fs_mkstemp(path .. ".XXXXXX")
+	if not fd then
+		return
+	end
+	local written = vim.uv.fs_write(fd, data)
+	if not vim.uv.fs_close(fd) or written ~= #data or not vim.uv.fs_rename(tmp, path) then
+		vim.uv.fs_unlink(tmp)
+	end
+end
+
+local function installed_servers()
+	local registry = require("mason-registry")
+	local names = registry.get_installed_package_names()
+	if #names == 0 then
+		return {}
+	end
+
+	local key = registry_key()
+	local path = vim.fn.stdpath("cache") .. "/mason-lsp.json"
+	local index = key and read_index(path, key) or {}
+	local changed = false
+	local servers = {}
+	for _, name in ipairs(names) do
+		local server = index[name]
+		if server == nil then
+			-- 单个包解析失败不影响其他包，也不缓存失败结果。
+			local ok, pkg = pcall(registry.get_package, name)
+			if ok then
+				server = pkg.spec.neovim and pkg.spec.neovim.lspconfig or false
+				index[name] = server
+				changed = true
+			end
+		end
+		-- StyLua 由 Conform 调用；本机 lspconfig 可能落后于注册表。
+		if server and server ~= "stylua" and #vim.api.nvim_get_runtime_file("lsp/" .. server .. ".lua", false) > 0 then
+			servers[server] = true
+		end
+	end
+	if key and changed then
+		write_index(path, key, index)
+	end
+	return vim.tbl_keys(servers)
+end
+
 M.setup = function()
 	vim.cmd.packadd("nvim-lspconfig")
 	lazy.track("lspconfig")
@@ -151,49 +230,9 @@ M.setup = function()
 		},
 	})
 
-	-- ---------------------------------------------------------------------------
-	-- 自动检测已启用的 LSP
-	-- ---------------------------------------------------------------------------
-	-- 已通过 Mason 安装的包直接启用：mason-registry 里每个包的 spec 若带有
-	-- neovim.lspconfig 字段，即为该包对应的 nvim-lspconfig 服务器名
-	-- （如 css-lsp -> cssls，lua-language-server -> lua_ls，tsc -> tsc）。
-	-- 以此代替手动维护 {name, command} 列表：以后 `:MasonInstall xxx` 装好
-	-- 就能自动启用，无需再改本文件。
-	--
-	-- 用 nvim_get_runtime_file 校验 lsp/<name>.lua 确实存在：mason-registry
-	-- 与本机安装的 nvim-lspconfig 版本可能不同步，直接把未知名称交给
-	-- vim.lsp.enable() 会导致其校验阶段整体报错、一个都不启用。
-	local enabled_servers = {}
-	local ok_registry, mason_registry = pcall(require, "mason-registry")
-	if ok_registry then
-		local names = mason_registry.get_installed_package_names()
-		local ok, packages = pcall(vim.tbl_map, mason_registry.get_package, names)
-		if not ok then
-			-- registry 无法解析某个包时，复用已读到的包名逐个重试。
-			packages = {}
-			for _, name in ipairs(names) do
-				local ok_package, pkg = pcall(mason_registry.get_package, name)
-				if ok_package then
-					packages[#packages + 1] = pkg
-				end
-			end
-		end
-
-		for _, pkg in ipairs(packages) do
-			local lspconfig_name = pkg.spec.neovim and pkg.spec.neovim.lspconfig
-			-- StyLua 由 Conform 以命令行方式调用。
-			if
-				lspconfig_name
-				and lspconfig_name ~= "stylua"
-				and #vim.api.nvim_get_runtime_file("lsp/" .. lspconfig_name .. ".lua", false) > 0
-			then
-				enabled_servers[lspconfig_name] = true
-			end
-		end
-	end
-
-	if next(enabled_servers) then
-		vim.lsp.enable(vim.tbl_keys(enabled_servers))
+	local servers = installed_servers()
+	if #servers > 0 then
+		vim.lsp.enable(servers)
 	end
 
 	-- 诊断显示配置在 LSP 首次启用时再加载 vim.diagnostic。
