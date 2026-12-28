@@ -32,6 +32,7 @@ local ensure_installed = {
 	"yaml",
 	"kotlin",
 	-- 后端
+	"blood",
 	"rust",
 	"toml",
 	"go",
@@ -59,6 +60,20 @@ M.setup = function()
 	local startup = vim.v.vim_did_init == 0 and vim.o.loadplugins
 	vim.cmd.packadd({ "nvim-treesitter", bang = startup })
 	local group = vim.api.nvim_create_augroup("UserTreesitter", { clear = true })
+
+	-- 固定与本地 queries/blood 配套的语法版本，更新时一起同步。
+	vim.api.nvim_create_autocmd("User", {
+		group = group,
+		pattern = "TSUpdate",
+		callback = function()
+			require("nvim-treesitter.parsers").blood = {
+				install_info = {
+					url = "https://github.com/anomalyco/tree-sitter-blood",
+					revision = "53868306130cb4039580b2d12bf9d57684f93ab8",
+				},
+			}
+		end,
+	})
 
 	-- 上游 update() 会重新加载 parser 清单，无需手动清除模块缓存。
 	vim.api.nvim_create_autocmd("PackChanged", {

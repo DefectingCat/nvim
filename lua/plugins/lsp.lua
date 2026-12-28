@@ -207,6 +207,10 @@ M.setup = function()
 	})
 
 	local servers = installed_servers()
+	-- Blood 的语言服务器随编译器分发，不依赖 Mason。
+	if vim.fn.executable("blood") == 1 and #vim.api.nvim_get_runtime_file("lsp/blood.lua", false) > 0 then
+		table.insert(servers, "blood")
+	end
 	if #servers > 0 then
 		vim.lsp.enable(servers)
 	end

@@ -66,6 +66,12 @@ Markdown 预览正文宽度上限随编辑器宽度变化，取总列数的 80%
 Go 模板使用 `.gotmpl` 扩展名。安装 `gopls` 后，在 Go 项目中打开 `.gotmpl` 文件
 即可使用模板语言服务。`.tmpl` 和 `.tpl` 仍按 Neovim 默认规则识别。
 
+Blood 的 `.blood` 文件支持四空格缩进、`gc` 注释、Tree-sitter 高亮和折叠。
+编辑器文件来自 [Blood 官方 Neovim 配置](https://github.com/anomalyco/blood/tree/bba40fa26d84c6558eebf9df877e45e24d3f3d47/editors/nvim)。
+安装 [Blood 工具链](https://github.com/anomalyco/blood#get-started) 并将 `~/.blood/bin` 加入
+`PATH` 后重启 Neovim，即可使用 `blood lsp` 的诊断、悬浮文档和定义跳转，无需 Mason。
+若 `:checkhealth vim.lsp` 中没有 Blood，先用 `:packupdate nvim-lspconfig` 更新配置并重启。
+
 ### 格式化器
 
 | 文件类型                                      | 格式化器                                                               |
