@@ -36,9 +36,14 @@ local function setup_conform()
 		return vim.fs.root(bufnr, biome_configs) and biome_check or prettierd
 	end
 
+	local shfmt = { "shfmt" }
 	require("conform").setup({
 		-- 按文件类型配置格式化器
 		formatters_by_ft = {
+			sh = shfmt,
+			bash = shfmt,
+			zsh = shfmt,
+			bats = shfmt,
 			go = { "gofumpt", "goimports" }, -- Go：先 gofumpt 格式化，再 goimports 整理导入
 			javascript = biome_or_prettier, -- JS：Biome 或 Prettierd
 			typescript = biome_or_prettier, -- TS：Biome 或 Prettierd

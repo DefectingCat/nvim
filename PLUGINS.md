@@ -79,6 +79,7 @@ Blood 的 `.blood` 文件支持四空格缩进、`gc` 注释、Tree-sitter 高�
 
 | 文件类型                                      | 格式化器                                                               |
 | --------------------------------------------- | ---------------------------------------------------------------------- |
+| Shell（sh、bash、zsh、bats）                  | `shfmt`（自动识别方言，遵循项目的 `.editorconfig`）                   |
 | Go                                            | `gofumpt`，然后 `goimports`                                            |
 | JavaScript、TypeScript、JSX、TSX、JSON、JSONC | 有 Biome 配置时使用 `biome-check`，否则使用 `prettierd`                |
 | CSS、HTML、Markdown                           | `prettierd`                                                            |
@@ -87,7 +88,7 @@ Blood 的 `.blood` 文件支持四空格缩进、`gc` 注释、Tree-sitter 高�
 Mason 初始化后会将其 `bin` 目录加入 Neovim 的 PATH。例如：
 
 ```vim
-:MasonInstall gofumpt goimports prettierd
+:MasonInstall gofumpt goimports prettierd shfmt
 ```
 
 从目标文件所在目录向上查找 `biome.json`、`biome.jsonc`、`.biome.json` 或 `.biome.jsonc`。
