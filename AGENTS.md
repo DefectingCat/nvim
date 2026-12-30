@@ -70,10 +70,10 @@ Note: `clue` is set up on `VimEnter` (not via `lazy.on_keys`) because `mini.clue
 
 ## LSP & Formatting
 
-- **LSP servers**: auto-detected in `lua/plugins/lsp.lua` — Mason-installed packages whose registry spec declares `neovim.lspconfig` are enabled automatically, except `stylua` (formatter only). The scan runs when LSP/Mason is first initialized; after installing a new server with `:MasonInstall`, restart Neovim before opening a matching buffer.
+- **LSP servers**: auto-detected in `lua/plugins/lsp.lua` — Mason-installed packages whose registry spec declares `neovim.lspconfig` are enabled automatically if the corresponding config is available. The scan runs when LSP/Mason is first initialized; after installing a new server with `:MasonInstall`, restart Neovim before opening a matching buffer.
 - **Lua LSP**: `vim` is declared as a global in `lua_ls` settings to suppress "Undefined global" diagnostics
 - **Formatters by filetype** (`lua/plugins/lsp.lua`):
-  - `lua` → stylua
+  - `lua` → StyLua LSP via `lsp_format = "fallback"`; `lua_ls` yields formatting to StyLua when both are enabled
   - `go` → gofumpt, goimports
   - `js/ts/json/jsonc/jsx/tsx` → biome (if `biome.json`/`biome.jsonc` found upward) or prettierd
   - `css/html/markdown` → prettierd

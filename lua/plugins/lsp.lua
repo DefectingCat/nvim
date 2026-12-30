@@ -41,7 +41,6 @@ local function setup_conform()
 	require("conform").setup({
 		-- 按文件类型配置格式化器
 		formatters_by_ft = {
-			lua = { "stylua" }, -- Lua 格式化
 			go = { "gofumpt", "goimports" }, -- Go：先 gofumpt 格式化，再 goimports 整理导入
 			javascript = biome_or_prettier, -- JS：Biome 或 Prettierd
 			typescript = biome_or_prettier, -- TS：Biome 或 Prettierd
@@ -127,8 +126,8 @@ local function installed_servers()
 				changed = true
 			end
 		end
-		-- StyLua 由 Conform 调用；本机 lspconfig 可能落后于注册表。
-		if server and server ~= "stylua" and #vim.api.nvim_get_runtime_file("lsp/" .. server .. ".lua", false) > 0 then
+		-- 本机 lspconfig 可能落后于注册表。
+		if server and #vim.api.nvim_get_runtime_file("lsp/" .. server .. ".lua", false) > 0 then
 			servers[server] = true
 		end
 	end
@@ -161,6 +160,13 @@ M.setup = function()
 
 	-- Lua 语言服务器特殊配置：将 "vim" 声明为全局变量，避免 "Undefined global" 诊断
 	vim.lsp.config("lua_ls", {
+		-- LuaLS 即使关闭 Lua.format.enable 仍会声明格式化能力，避免 Conform 向两个服务发请求。
+		on_init = function(client)
+			if vim.lsp.is_enabled("stylua") then
+				client.server_capabilities.documentFormattingProvider = false
+				client.server_capabilities.documentRangeFormattingProvider = false
+			end
+		end,
 		settings = {
 			Lua = {
 				diagnostics = { globals = { "vim" } },

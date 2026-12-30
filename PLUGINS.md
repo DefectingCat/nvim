@@ -59,9 +59,9 @@ Markdown 预览正文宽度上限随编辑器宽度变化，取总列数的 80%
   `tsc` → `tsc`），且本机 `nvim-lspconfig` 确实提供对应 `lsp/<name>.lua`，即启用该服务器。
   安装新包后需要重启 Neovim，让初始化阶段重新扫描 Mason 注册表。
 
-配置只自动启用已安装的服务器，不会自动安装工具。例如需要 Lua 的语义补全、诊断和
-跳转时，先执行 `:MasonInstall lua-language-server`，安装完成后重启 Neovim。
-自动启用 LSP 时跳过 `stylua`，由 Conform 调用 StyLua 命令行格式化 Lua。
+配置不会自动安装工具。Lua 格式化使用 StyLua LSP（`:MasonInstall stylua`）。
+需要语义补全、诊断和跳转时，执行 `:MasonInstall lua-language-server`。
+两者同时启用时，只有 StyLua 负责格式化。
 
 TOML 使用 Tombi 语言服务器，执行 `:MasonInstall tombi` 安装。
 如果 Mason 中还装有 Taplo，执行 `:MasonUninstall taplo` 后重启 Neovim，避免同时启动两个语言服务器。
@@ -79,7 +79,6 @@ Blood 的 `.blood` 文件支持四空格缩进、`gc` 注释、Tree-sitter 高�
 
 | 文件类型                                      | 格式化器                                                               |
 | --------------------------------------------- | ---------------------------------------------------------------------- |
-| Lua                                           | `stylua`                                                               |
 | Go                                            | `gofumpt`，然后 `goimports`                                            |
 | JavaScript、TypeScript、JSX、TSX、JSON、JSONC | 检测到 `biome.json` / `biome.jsonc` 时使用 Biome，否则使用 `prettierd` |
 | CSS、HTML、Markdown                           | `prettierd`                                                            |
@@ -88,14 +87,14 @@ Blood 的 `.blood` 文件支持四空格缩进、`gc` 注释、Tree-sitter 高�
 Mason 初始化后会将其 `bin` 目录加入 Neovim 的 PATH。例如：
 
 ```vim
-:MasonInstall stylua gofumpt goimports prettierd
+:MasonInstall gofumpt goimports prettierd
 ```
 
 使用 Biome 的项目还需安装 `biome`；对应分支优先使用 `biome-check`，再尝试 `biome`，
 不会因缺少 Biome 自动改用 `prettierd`。没有可用的外部格式化器时，配置会尝试回退到
 已附着且支持格式化的 LSP；两者都不可用时，声明的格式化能力不会生效。
 
-TOML 不单独配置外部格式化器。Tombi LSP 附着后，保存和 `<leader>fm` 都通过它格式化。
+Lua 和 TOML 不单独配置外部格式化器。保存和 `<leader>fm` 都通过已附着的 LSP 格式化。
 
 保存时自动格式化可通过 `<leader>uf` 关闭全局功能，或通过 `<leader>uF` 只关闭当前
 buffer。完整键位说明见 [MAPS.md](./MAPS.md)。
