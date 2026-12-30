@@ -21,9 +21,7 @@ vim.filetype.add({ extension = { gotmpl = "gotmpl" } })
 -- ---------------------------------------------------------------------------
 -- conform.nvim — 代码格式化（BufWritePre 懒加载）
 -- ---------------------------------------------------------------------------
--- conform.nvim 是一个轻量级格式化器包装器，支持保存时自动格式化。
--- 由于格式化器通常不是立即需要的，通过 lazy.on_event 在 BufWritePre 时
--- 才进行 packadd 和 setup。
+-- 保存和手动格式化共用同一入口，首次触发时通过 lazy.load 加载 Conform。
 local function setup_conform()
 	-- 插件仅在 vim.pack 中登记，首次格式化时再加入 runtimepath 并加载入口。
 	vim.cmd.packadd("conform.nvim")
@@ -44,7 +42,6 @@ local function setup_conform()
 			bash = shfmt,
 			zsh = shfmt,
 			bats = shfmt,
-			go = { "gofumpt", "goimports" }, -- Go：先 gofumpt 格式化，再 goimports 整理导入
 			javascript = biome_or_prettier, -- JS：Biome 或 Prettierd
 			typescript = biome_or_prettier, -- TS：Biome 或 Prettierd
 			javascriptreact = biome_or_prettier, -- JSX：Biome 或 Prettierd
@@ -55,30 +52,67 @@ local function setup_conform()
 			html = prettierd,
 			markdown = prettierd,
 		},
-
-		-- 保存时自动格式化回调
-		-- 可通过 vim.b[bufnr].autoformat = false 关闭当前 buffer 的自动格式化
-		-- 或通过 vim.g.autoformat = false 全局关闭
-		format_on_save = function(bufnr)
-			if vim.b[bufnr].autoformat == false or vim.g.autoformat == false then
-				return nil -- 返回 nil 表示不格式化
-			end
-			return { timeout_ms = 500, lsp_format = "fallback" }
-		end,
 	})
 end
 
--- BufWritePre 时触发 conform 加载。
--- 注意：conform 的 setup 内部会注册自己的 BufWritePre autocmd，
--- 但新创建的 autocmd 不会在同一次事件中触发。
--- 因此这里手动调用 format 补偿第一次保存（确保首次保存也能格式化）。
-lazy.on_event("conform", "BufWritePre", "*", function()
-	setup_conform()
-	local bufnr = vim.api.nvim_get_current_buf()
-	if vim.b[bufnr].autoformat ~= false and vim.g.autoformat ~= false then
-		require("conform").format({ bufnr = bufnr, timeout_ms = 500, lsp_format = "fallback" })
+-- 整理导入是整个文档的操作，不依赖当前窗口或光标。同步应用编辑后再请求格式化。
+local function organize_go_imports(client, bufnr, timeout_ms)
+	local start = { line = 0, character = 0 }
+	local response, err = client:request_sync("textDocument/codeAction", {
+		textDocument = vim.lsp.util.make_text_document_params(bufnr),
+		range = { start = start, ["end"] = start },
+		context = { only = { "source.organizeImports" }, diagnostics = {} },
+	}, timeout_ms, bufnr)
+	if not response or response.err then
+		local reason = response and response.err.message or err or "请求未发送"
+		vim.notify("gopls 整理导入失败：" .. reason, vim.log.levels.WARN)
+		return
 	end
-end)
+
+	-- gopls 将所有导入修改合并为一个操作，无需修改时不返回操作。
+	local action = response.result and response.result[1]
+	if action and action.edit then
+		vim.lsp.util.apply_workspace_edit(action.edit, client.offset_encoding)
+	end
+end
+
+local function format_buffer(bufnr, on_save)
+	if on_save and (vim.b[bufnr].autoformat == false or vim.g.autoformat == false) then
+		return
+	end
+	if not lazy.load("conform", setup_conform) then
+		return
+	end
+
+	local opts = { bufnr = bufnr, timeout_ms = on_save and 500 or 1000, lsp_format = "fallback" }
+	if vim.bo[bufnr].filetype == "go" then
+		local client = vim.lsp.get_clients({ bufnr = bufnr, name = "gopls" })[1]
+		if not client then
+			if not on_save then
+				vim.notify("gopls 尚未连接，无法格式化 Go 文件", vim.log.levels.WARN)
+			end
+			return
+		end
+
+		-- 两次请求共用超时预算，避免慢项目拖延保存。
+		local deadline = vim.uv.now() + opts.timeout_ms
+		organize_go_imports(client, bufnr, opts.timeout_ms)
+		opts.id = client.id
+		opts.timeout_ms = deadline - vim.uv.now()
+		if opts.timeout_ms <= 0 then
+			return
+		end
+	end
+	require("conform").format(opts)
+end
+
+vim.api.nvim_create_autocmd("BufWritePre", {
+	callback = function(args)
+		if vim.bo[args.buf].buftype == "" then
+			format_buffer(args.buf, true)
+		end
+	end,
+})
 
 -- ---------------------------------------------------------------------------
 -- Mason + LSP 配置
@@ -179,7 +213,7 @@ M.setup = function()
 
 	vim.lsp.config("gopls", {
 		settings = {
-			gopls = { templateExtensions = { "gotmpl" } },
+			gopls = { gofumpt = true, templateExtensions = { "gotmpl" } },
 		},
 	})
 
@@ -255,8 +289,7 @@ end, { desc = "悬停查看文档" })
 
 -- <leader>fm - 手动格式化当前 buffer
 vim.keymap.set("n", "<leader>fm", function()
-	lazy.load("conform", setup_conform)
-	require("conform").format({ lsp_format = "fallback" })
+	format_buffer(vim.api.nvim_get_current_buf(), false)
 end, { desc = "格式化当前 Buffer" })
 
 -- <leader>df - 显示当前行的诊断浮动窗口

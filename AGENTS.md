@@ -75,7 +75,7 @@ Note: `clue` is set up on `VimEnter` (not via `lazy.on_keys`) because `mini.clue
 - **Formatters by filetype** (`lua/plugins/lsp.lua`):
   - `sh/bash/zsh/bats` → shfmt
   - `lua` → StyLua LSP via `lsp_format = "fallback"`; `lua_ls` yields formatting to StyLua when both are enabled
-  - `go` → gofumpt, goimports
+  - `go` → gopls: `source.organizeImports` then LSP formatting with built-in `gofumpt` on save and `<leader>fm`
   - `js/ts/json/jsonc/jsx/tsx` → biome-check (if `biome.json`, `biome.jsonc`, `.biome.json`, or `.biome.jsonc` found upward) or prettierd
   - `css/html/markdown` → prettierd
   - `toml` → Tombi LSP via `lsp_format = "fallback"` (no external formatter)

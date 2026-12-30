@@ -66,8 +66,12 @@ Markdown 预览正文宽度上限随编辑器宽度变化，取总列数的 80%
 TOML 使用 Tombi 语言服务器，执行 `:MasonInstall tombi` 安装。
 如果 Mason 中还装有 Taplo，执行 `:MasonUninstall taplo` 后重启 Neovim，避免同时启动两个语言服务器。
 
-Go 模板使用 `.gotmpl` 扩展名。安装 `gopls` 后，在 Go 项目中打开 `.gotmpl` 文件
-即可使用模板语言服务。`.tmpl` 和 `.tpl` 仍按 Neovim 默认规则识别。
+Go 只需执行 `:MasonInstall gopls`。`gopls` 附着后，保存 `.go` 文件或按 `<leader>fm`
+会先补全缺失的导入、删除未使用的导入，再用内置的 `gofumpt` 格式化。
+关闭自动格式化后，保存时也不会整理导入，手动格式化仍可用。
+
+在 Go 项目中打开 `.gotmpl` 文件即可使用 `gopls` 的模板语言服务。
+`.tmpl` 和 `.tpl` 仍按 Neovim 默认规则识别。
 
 Blood 的 `.blood` 文件支持四空格缩进、`gc` 注释、Tree-sitter 高亮和折叠。
 编辑器文件来自 [Blood 官方 Neovim 配置](https://github.com/anomalyco/blood/tree/bba40fa26d84c6558eebf9df877e45e24d3f3d47/editors/nvim)。
@@ -80,7 +84,6 @@ Blood 的 `.blood` 文件支持四空格缩进、`gc` 注释、Tree-sitter 高�
 | 文件类型                                      | 格式化器                                                               |
 | --------------------------------------------- | ---------------------------------------------------------------------- |
 | Shell（sh、bash、zsh、bats）                  | `shfmt`（自动识别方言，遵循项目的 `.editorconfig`）                   |
-| Go                                            | `gofumpt`，然后 `goimports`                                            |
 | JavaScript、TypeScript、JSX、TSX、JSON、JSONC | 有 Biome 配置时使用 `biome-check`，否则使用 `prettierd`                |
 | CSS、HTML、Markdown                           | `prettierd`                                                            |
 
@@ -88,7 +91,7 @@ Blood 的 `.blood` 文件支持四空格缩进、`gc` 注释、Tree-sitter 高�
 Mason 初始化后会将其 `bin` 目录加入 Neovim 的 PATH。例如：
 
 ```vim
-:MasonInstall gofumpt goimports prettierd shfmt
+:MasonInstall prettierd shfmt
 ```
 
 从目标文件所在目录向上查找 `biome.json`、`biome.jsonc`、`.biome.json` 或 `.biome.jsonc`。
@@ -97,7 +100,7 @@ Mason 初始化后会将其 `bin` 目录加入 Neovim 的 PATH。例如：
 
 没有可用的外部格式化器时，配置会尝试回退到已附着且支持格式化的 LSP。
 
-Lua 和 TOML 不单独配置外部格式化器。保存和 `<leader>fm` 都通过已附着的 LSP 格式化。
+Go、Lua 和 TOML 不单独配置外部格式化器。保存和 `<leader>fm` 都通过已附着的 LSP 格式化。
 
 保存时自动格式化可通过 `<leader>uf` 关闭全局功能，或通过 `<leader>uF` 只关闭当前
 buffer。完整键位说明见 [MAPS.md](./MAPS.md)。

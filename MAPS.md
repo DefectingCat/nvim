@@ -157,7 +157,7 @@ CodeDiff 视图内还提供：
 | `gh`         | 悬停查看文档           |
 | `<leader>ca` | 代码操作               |
 | `<leader>cr` | 重命名符号             |
-| `<leader>fm` | 格式化当前 buffer      |
+| `<leader>fm` | 格式化（Go 先整理导入） |
 | `<leader>df` | 显示当前行诊断浮动窗口 |
 | `<leader>ds` | 打开诊断位置列表       |
 | `]d` / `[d`  | 下一个 / 上一个诊断    |
