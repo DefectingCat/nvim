@@ -28,14 +28,12 @@ local function setup_conform()
 	-- 插件仅在 vim.pack 中登记，首次格式化时再加入 runtimepath 并加载入口。
 	vim.cmd.packadd("conform.nvim")
 
-	-- 动态判断使用 Biome 还是 Prettierd。
-	-- 从目标 Buffer 向上搜索 biome.json / biome.jsonc，如果找到则使用 Biome，
-	-- 否则回退到 Prettierd。
+	-- 从目标 Buffer 向上查找，四种 Biome 配置文件的优先级相同。
+	local biome_configs = { { "biome.json", "biome.jsonc", ".biome.json", ".biome.jsonc" } }
+	local biome_check = { "biome-check" }
+	local prettierd = { "prettierd" }
 	local function biome_or_prettier(bufnr)
-		if vim.fs.root(bufnr, { "biome.json", "biome.jsonc" }) then
-			return { "biome-check", "biome", stop_after_first = true }
-		end
-		return { "prettierd" }
+		return vim.fs.root(bufnr, biome_configs) and biome_check or prettierd
 	end
 
 	require("conform").setup({
@@ -48,9 +46,9 @@ local function setup_conform()
 			typescriptreact = biome_or_prettier, -- TSX：Biome 或 Prettierd
 			json = biome_or_prettier, -- JSON：Biome 或 Prettierd
 			jsonc = biome_or_prettier, -- JSONC：Biome 或 Prettierd
-			css = { "prettierd" }, -- CSS：Prettierd
-			html = { "prettierd" }, -- HTML：Prettierd
-			markdown = { "prettierd" }, -- Markdown：Prettierd
+			css = prettierd,
+			html = prettierd,
+			markdown = prettierd,
 		},
 
 		-- 保存时自动格式化回调

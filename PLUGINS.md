@@ -80,7 +80,7 @@ Blood 的 `.blood` 文件支持四空格缩进、`gc` 注释、Tree-sitter 高�
 | 文件类型                                      | 格式化器                                                               |
 | --------------------------------------------- | ---------------------------------------------------------------------- |
 | Go                                            | `gofumpt`，然后 `goimports`                                            |
-| JavaScript、TypeScript、JSX、TSX、JSON、JSONC | 检测到 `biome.json` / `biome.jsonc` 时使用 Biome，否则使用 `prettierd` |
+| JavaScript、TypeScript、JSX、TSX、JSON、JSONC | 有 Biome 配置时使用 `biome-check`，否则使用 `prettierd`                |
 | CSS、HTML、Markdown                           | `prettierd`                                                            |
 
 表中工具需通过 Mason、系统包管理器或项目依赖自行安装，并确保 Neovim 可执行。
@@ -90,9 +90,11 @@ Mason 初始化后会将其 `bin` 目录加入 Neovim 的 PATH。例如：
 :MasonInstall gofumpt goimports prettierd
 ```
 
-使用 Biome 的项目还需安装 `biome`；对应分支优先使用 `biome-check`，再尝试 `biome`，
-不会因缺少 Biome 自动改用 `prettierd`。没有可用的外部格式化器时，配置会尝试回退到
-已附着且支持格式化的 LSP；两者都不可用时，声明的格式化能力不会生效。
+从目标文件所在目录向上查找 `biome.json`、`biome.jsonc`、`.biome.json` 或 `.biome.jsonc`。
+找到配置时，`biome-check` 通过 `biome check --write` 按项目规则格式化、应用安全修复并整理导入。
+这类项目需安装 `biome`，缺少时不会改用 `prettierd`。
+
+没有可用的外部格式化器时，配置会尝试回退到已附着且支持格式化的 LSP。
 
 Lua 和 TOML 不单独配置外部格式化器。保存和 `<leader>fm` 都通过已附着的 LSP 格式化。
 
