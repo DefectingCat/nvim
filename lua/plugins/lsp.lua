@@ -132,13 +132,8 @@ local function installed_servers()
 				changed = true
 			end
 		end
-		-- StyLua 只用于格式化，Taplo 已由 Tombi 取代。本机 lspconfig 也可能落后于注册表。
-		if
-			server
-			and server ~= "stylua"
-			and server ~= "taplo"
-			and #vim.api.nvim_get_runtime_file("lsp/" .. server .. ".lua", false) > 0
-		then
+		-- StyLua 由 Conform 调用；本机 lspconfig 可能落后于注册表。
+		if server and server ~= "stylua" and #vim.api.nvim_get_runtime_file("lsp/" .. server .. ".lua", false) > 0 then
 			servers[server] = true
 		end
 	end

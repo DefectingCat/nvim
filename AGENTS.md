@@ -70,7 +70,7 @@ Note: `clue` is set up on `VimEnter` (not via `lazy.on_keys`) because `mini.clue
 
 ## LSP & Formatting
 
-- **LSP servers**: auto-detected in `lua/plugins/lsp.lua` — Mason-installed packages whose registry spec declares `neovim.lspconfig` are enabled automatically, except `stylua` (formatter only) and `taplo` (deprecated). The scan runs when LSP/Mason is first initialized; after installing a new server with `:MasonInstall`, restart Neovim before opening a matching buffer.
+- **LSP servers**: auto-detected in `lua/plugins/lsp.lua` — Mason-installed packages whose registry spec declares `neovim.lspconfig` are enabled automatically, except `stylua` (formatter only). The scan runs when LSP/Mason is first initialized; after installing a new server with `:MasonInstall`, restart Neovim before opening a matching buffer.
 - **Lua LSP**: `vim` is declared as a global in `lua_ls` settings to suppress "Undefined global" diagnostics
 - **Formatters by filetype** (`lua/plugins/lsp.lua`):
   - `lua` → stylua

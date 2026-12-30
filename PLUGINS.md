@@ -61,10 +61,10 @@ Markdown 预览正文宽度上限随编辑器宽度变化，取总列数的 80%
 
 配置只自动启用已安装的服务器，不会自动安装工具。例如需要 Lua 的语义补全、诊断和
 跳转时，先执行 `:MasonInstall lua-language-server`，安装完成后重启 Neovim。
-自动启用 LSP 时跳过仅用于格式化的 `stylua` 和已弃用的 `taplo`。
+自动启用 LSP 时跳过 `stylua`，由 Conform 调用 StyLua 命令行格式化 Lua。
 
-TOML 的语言服务和格式化都使用 Tombi。原来使用 Taplo 的用户请执行
-`:MasonInstall tombi`，安装完成后重启 Neovim。无需卸载 Taplo。
+TOML 的语言服务和格式化都使用 Tombi。执行 `:MasonInstall tombi` 安装。
+如果 Mason 中还装有 Taplo，执行 `:MasonUninstall taplo` 后重启 Neovim，避免同时启动两个语言服务器。
 
 Go 模板使用 `.gotmpl` 扩展名。安装 `gopls` 后，在 Go 项目中打开 `.gotmpl` 文件
 即可使用模板语言服务。`.tmpl` 和 `.tpl` 仍按 Neovim 默认规则识别。
