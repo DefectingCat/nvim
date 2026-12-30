@@ -61,7 +61,10 @@ Markdown 预览正文宽度上限随编辑器宽度变化，取总列数的 80%
 
 配置只自动启用已安装的服务器，不会自动安装工具。例如需要 Lua 的语义补全、诊断和
 跳转时，先执行 `:MasonInstall lua-language-server`，安装完成后重启 Neovim。
-自动启用 LSP 时跳过 `stylua`，由 Conform 调用 StyLua 命令行格式化 Lua。
+自动启用 LSP 时跳过仅用于格式化的 `stylua` 和已弃用的 `taplo`。
+
+TOML 的语言服务和格式化都使用 Tombi。原来使用 Taplo 的用户请执行
+`:MasonInstall tombi`，安装完成后重启 Neovim。无需卸载 Taplo。
 
 Go 模板使用 `.gotmpl` 扩展名。安装 `gopls` 后，在 Go 项目中打开 `.gotmpl` 文件
 即可使用模板语言服务。`.tmpl` 和 `.tpl` 仍按 Neovim 默认规则识别。
@@ -80,13 +83,13 @@ Blood 的 `.blood` 文件支持四空格缩进、`gc` 注释、Tree-sitter 高�
 | Go                                            | `gofumpt`，然后 `goimports`                                            |
 | JavaScript、TypeScript、JSX、TSX、JSON、JSONC | 检测到 `biome.json` / `biome.jsonc` 时使用 Biome，否则使用 `prettierd` |
 | CSS、HTML、Markdown                           | `prettierd`                                                            |
-| TOML                                          | `taplo`                                                                |
+| TOML                                          | `tombi`（离线格式化，只用本地和已缓存的 schema）                       |
 
 表中工具需通过 Mason、系统包管理器或项目依赖自行安装，并确保 Neovim 可执行。
 Mason 初始化后会将其 `bin` 目录加入 Neovim 的 PATH。例如：
 
 ```vim
-:MasonInstall stylua gofumpt goimports prettierd taplo
+:MasonInstall stylua gofumpt goimports prettierd tombi
 ```
 
 使用 Biome 的项目还需安装 `biome`；对应分支优先使用 `biome-check`，再尝试 `biome`，
