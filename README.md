@@ -47,6 +47,17 @@ Kitty graphics protocol 的终端，例如 Ghostty、kitty、WezTerm；Neovide �
 使用 Neovide 时，默认字体为 `Maple Mono Normal NF CN`；需自行安装或修改
 `lua/plugins/neovide.lua` 中的 `guifont`。终端字体由终端自身配置，推荐使用 Nerd Font。
 
+## 新系统恢复 Mason 工具
+
+同步配置后，首次启动 Neovim，等插件安装完成，再在 Neovim 命令行执行：
+
+```vim
+:MasonInstall biome gopls prettierd rust-analyzer shfmt stylua tombi tsc
+```
+
+用 `:Mason` 确认这 8 个工具都已安装，再重启 Neovim，让配置重新扫描并启用语言服务器。
+这条命令只恢复工具清单，不锁定版本。若安装失败，用 `:MasonLog` 查看原因。
+
 ## 键位映射
 
 完整键位映射见 [MAPS.md](./MAPS.md)。
