@@ -77,7 +77,7 @@ Note: `clue` is set up on `VimEnter` (not via `lazy.on_keys`) because `mini.clue
   - `go` → gofumpt, goimports
   - `js/ts/json/jsonc/jsx/tsx` → biome (if `biome.json`/`biome.jsonc` found upward) or prettierd
   - `css/html/markdown` → prettierd
-  - `toml` → tombi
+  - `toml` → Tombi LSP via `lsp_format = "fallback"` (no external formatter)
 - **Toggle autoformat**: `vim.b[bufnr].autoformat = false` (buffer) or `vim.g.autoformat = false` (global). Mapped to `<leader>uf` (global) / `<leader>uF` (buffer).
 
 ## Key Conventions

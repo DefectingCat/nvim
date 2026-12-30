@@ -63,7 +63,7 @@ Markdown 预览正文宽度上限随编辑器宽度变化，取总列数的 80%
 跳转时，先执行 `:MasonInstall lua-language-server`，安装完成后重启 Neovim。
 自动启用 LSP 时跳过 `stylua`，由 Conform 调用 StyLua 命令行格式化 Lua。
 
-TOML 的语言服务和格式化都使用 Tombi。执行 `:MasonInstall tombi` 安装。
+TOML 使用 Tombi 语言服务器，执行 `:MasonInstall tombi` 安装。
 如果 Mason 中还装有 Taplo，执行 `:MasonUninstall taplo` 后重启 Neovim，避免同时启动两个语言服务器。
 
 Go 模板使用 `.gotmpl` 扩展名。安装 `gopls` 后，在 Go 项目中打开 `.gotmpl` 文件
@@ -83,18 +83,19 @@ Blood 的 `.blood` 文件支持四空格缩进、`gc` 注释、Tree-sitter 高�
 | Go                                            | `gofumpt`，然后 `goimports`                                            |
 | JavaScript、TypeScript、JSX、TSX、JSON、JSONC | 检测到 `biome.json` / `biome.jsonc` 时使用 Biome，否则使用 `prettierd` |
 | CSS、HTML、Markdown                           | `prettierd`                                                            |
-| TOML                                          | `tombi`（离线格式化，只用本地和已缓存的 schema）                       |
 
 表中工具需通过 Mason、系统包管理器或项目依赖自行安装，并确保 Neovim 可执行。
 Mason 初始化后会将其 `bin` 目录加入 Neovim 的 PATH。例如：
 
 ```vim
-:MasonInstall stylua gofumpt goimports prettierd tombi
+:MasonInstall stylua gofumpt goimports prettierd
 ```
 
 使用 Biome 的项目还需安装 `biome`；对应分支优先使用 `biome-check`，再尝试 `biome`，
 不会因缺少 Biome 自动改用 `prettierd`。没有可用的外部格式化器时，配置会尝试回退到
 已附着且支持格式化的 LSP；两者都不可用时，声明的格式化能力不会生效。
+
+TOML 不单独配置外部格式化器。Tombi LSP 附着后，保存和 `<leader>fm` 都通过它格式化。
 
 保存时自动格式化可通过 `<leader>uf` 关闭全局功能，或通过 `<leader>uF` 只关闭当前
 buffer。完整键位说明见 [MAPS.md](./MAPS.md)。
