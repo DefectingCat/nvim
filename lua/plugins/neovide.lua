@@ -72,10 +72,11 @@ vim.g.neovide_theme = "dark"
 vim.o.background = "dark"
 
 -- 全局窗口透明度 (0.0 完全透明 - 1.0 完全不透明)
-vim.g.neovide_opacity = 0.95
+vim.g.neovide_opacity = 0.85
+vim.g.neovide_normal_opacity = vim.g.neovide_opacity
 
--- 普通文本编辑区背景透明度
-vim.g.neovide_normal_opacity = 0.95
+-- macOS 窗口背景毛玻璃
+vim.g.neovide_window_blurred = true
 
 -- 浮动窗口背景模糊（毛玻璃效果，支持 macOS、Windows 以及部分 Linux 合成器）
 vim.g.neovide_floating_blur_amount_x = 2.0
