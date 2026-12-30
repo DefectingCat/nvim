@@ -36,6 +36,8 @@ local function setup_conform()
 
 	local shfmt = { "shfmt" }
 	require("conform").setup({
+		-- 缺少格式化器时只在手动触发后提示，执行错误仍由 Conform 报告。
+		notify_no_formatters = false,
 		-- 按文件类型配置格式化器
 		formatters_by_ft = {
 			sh = shfmt,
@@ -88,10 +90,7 @@ local function format_buffer(bufnr, on_save)
 	if vim.bo[bufnr].filetype == "go" then
 		local client = vim.lsp.get_clients({ bufnr = bufnr, name = "gopls" })[1]
 		if not client then
-			if not on_save then
-				vim.notify("gopls 尚未连接，无法格式化 Go 文件", vim.log.levels.WARN)
-			end
-			return
+			return "gopls 尚未连接"
 		end
 
 		-- 两次请求共用超时预算，避免慢项目拖延保存。
@@ -103,7 +102,9 @@ local function format_buffer(bufnr, on_save)
 			return
 		end
 	end
-	require("conform").format(opts)
+	if not require("conform").format(opts) then
+		return "无可用的格式化器，请检查工具安装或 LSP 连接"
+	end
 end
 
 vim.api.nvim_create_autocmd("BufWritePre", {
@@ -289,7 +290,13 @@ end, { desc = "悬停查看文档" })
 
 -- <leader>fm - 手动格式化当前 buffer
 vim.keymap.set("n", "<leader>fm", function()
-	format_buffer(vim.api.nvim_get_current_buf(), false)
+	local bufnr = vim.api.nvim_get_current_buf()
+	local reason = format_buffer(bufnr, false)
+	if reason then
+		local ft = vim.bo[bufnr].filetype
+		local target = ft ~= "" and ft or "当前缓冲区"
+		vim.notify(("无法格式化 %s：%s"):format(target, reason), vim.log.levels.WARN)
+	end
 end, { desc = "格式化当前 Buffer" })
 
 -- <leader>df - 显示当前行的诊断浮动窗口
